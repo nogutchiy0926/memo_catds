@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="暗記カード">
+<meta name="theme-color" content="#f2f2f7">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-192.png">
+<title>暗記カード</title>
+<style>
+:root{--bg:#f2f2f7;--card:#fff;--tx:#1c1c1e;--sub:#8e8e93;--line:#e5e5ea;--ac:#007aff;--r1:#ff3b30;--r2:#ff9500;--r3:#34c759;--sh:0 4px 20px rgba(0,0,0,.07)}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font:16px/1.5 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;overscroll-behavior:none}
+body{display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+#app{flex:1;overflow-y:auto;-webkit-overflow-scrolling:touch;padding:calc(env(safe-area-inset-top) + 14px) 16px 24px}
+h1{font-size:28px;margin:6px 0 14px;letter-spacing:.01em}
+nav{display:flex;background:rgba(255,255,255,.92);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;border:0;background:none;color:var(--sub);padding:9px 0 7px;font-size:11px;display:flex;flex-direction:column;align-items:center;gap:2px;min-height:56px}
+nav button.on{color:var(--ac)}
+nav svg{width:26px;height:26px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+button{font:inherit;cursor:pointer}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 10px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chip{flex:none;border:0;background:var(--card);color:var(--tx);padding:8px 16px;border-radius:20px;font-size:15px;box-shadow:0 1px 3px rgba(0,0,0,.06)}
+.chip.on{background:var(--ac);color:#fff}
+.seg{display:flex;background:#e3e3e8;border-radius:11px;padding:3px;margin-bottom:16px}
+.seg button{flex:1;border:0;background:none;padding:9px 0;border-radius:9px;font-size:15px;color:var(--tx)}
+.seg button.on{background:#fff;box-shadow:0 1px 4px rgba(0,0,0,.12);font-weight:600}
+.seg small{color:var(--sub);margin-left:2px}
+.card{background:var(--card);border-radius:24px;box-shadow:var(--sh);min-height:300px;max-height:52dvh;padding:26px 22px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;position:relative;overflow-y:auto}
+.card .side{position:absolute;top:14px;left:18px;font-size:12px;color:var(--sub)}
+.card img{max-width:100%;max-height:190px;border-radius:12px;margin-bottom:14px;object-fit:contain}
+.txt{font-size:26px;font-weight:600;line-height:1.45;white-space:pre-wrap;word-break:break-word}
+.hint{color:var(--sub);font-size:13px;position:absolute;bottom:14px;margin:0}
+.meta{color:var(--sub);font-size:13px;margin:8px 2px 10px;text-align:center}
+.prog{height:4px;background:#e3e3e8;border-radius:2px;overflow:hidden}
+.prog div{height:100%;background:var(--ac);transition:width .25s}
+.rate{display:flex;gap:10px;margin-top:16px;transition:opacity .2s}
+.rate.off{opacity:.35;pointer-events:none}
+.rate button{flex:1;border:0;border-radius:18px;color:#fff;font-weight:700;font-size:17px;padding:20px 0;box-shadow:0 3px 10px rgba(0,0,0,.1)}
+.rate button:active{transform:scale(.97)}
+.r1{background:var(--r1)}.r2{background:var(--r2)}.r3{background:var(--r3)}
+.btn{display:block;width:100%;border:0;background:var(--ac);color:#fff;font-weight:600;padding:15px;border-radius:14px;font-size:17px;margin-top:12px}
+.btn.sub{background:#e3e3e8;color:var(--tx)}.btn.red{background:#fff;color:var(--r1)}
+.empty{background:var(--card);border-radius:20px;padding:36px 20px;text-align:center;color:var(--sub);box-shadow:var(--sh)}
+.empty b{display:block;color:var(--tx);font-size:19px;margin-bottom:6px}
+.row{display:flex;align-items:center;gap:10px;background:var(--card);padding:13px 16px;border-radius:14px;margin-bottom:8px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.row>div{flex:1;min-width:0}
+.row b,.row span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.row span,.row small{color:var(--sub);font-size:14px}
+.mini{border:0;background:#e8f1ff;color:var(--ac);padding:8px 14px;border-radius:10px;font-size:14px}
+.mini.r{background:#ffe9e7;color:var(--r1)}
+label{display:block;font-size:13px;color:var(--sub);margin:16px 4px 6px}
+select,textarea{width:100%;font:inherit;font-size:17px;border:0;border-radius:14px;padding:13px 14px;background:var(--card);color:var(--tx);box-shadow:0 1px 3px rgba(0,0,0,.05);appearance:none;-webkit-appearance:none}
+textarea{min-height:92px;resize:none}
+.imgbox{display:flex;align-items:center;gap:10px;margin-top:8px}
+.imgbox img{width:64px;height:64px;object-fit:cover;border-radius:10px}
+.group{background:var(--card);border-radius:14px;overflow:hidden;margin-bottom:14px;box-shadow:0 1px 3px rgba(0,0,0,.05)}
+.group>button,.group>div{display:flex;width:100%;justify-content:space-between;align-items:center;border:0;background:none;padding:14px 16px;border-bottom:1px solid var(--line);text-align:left;color:var(--tx);font-size:16px}
+.group>:last-child{border-bottom:0}
+.group .red{color:var(--r1)}
+.group .ac{color:var(--ac)}
+.table{background:var(--card);border-radius:14px;margin-top:10px;max-height:240px;overflow:auto;font-size:13px}
+.table div{display:flex;gap:8px;padding:7px 12px;border-bottom:1px solid var(--line)}
+.table div.err{background:#fff0ef;color:var(--r1)}
+.table i{font-style:normal;flex:none;width:80px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.table u{flex:1;text-decoration:none;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.sec{margin:26px 4px 8px;font-size:13px;color:var(--sub)}
+#toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 76px);transform:translate(-50%,20px);background:rgba(28,28,30,.92);color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;max-width:88%;text-align:center}
+#toast.on{opacity:1;transform:translate(-50%,0)}
+.ver{text-align:center;color:var(--sub);font-size:12px;margin-top:20px}
+</style>
+</head>
+<body>
+<main id="app"></main>
+<nav id="nav"></nav>
+<div id="toast"></div>
+<script>
+const VER='1.0.0';
+const $=s=>document.querySelector(s);
+const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,8);
+const pad=n=>String(n).padStart(2,'0');
+const ymd=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const today=()=>ymd(new Date());
+const tomorrow=()=>{const d=new Date();d.setDate(d.getDate()+1);return ymd(d)};
+/* ---------- IndexedDB ---------- */
+let db,decks=[],cards=[];
+const openDB=()=>new Promise((res,rej)=>{const r=indexedDB.open('memo-cards',1);r.onupgradeneeded=()=>{r.result.createObjectStore('decks',{keyPath:'id'});r.result.createObjectStore('cards',{keyPath:'id'})};r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)});
+const tx=(st,mode,fn)=>new Promise((res,rej)=>{const t=db.transaction(st,mode);const q=fn(t.objectStore(st));t.oncomplete=()=>res(q&&q.result);t.onerror=()=>rej(t.error);t.onabort=()=>rej(t.error)});
+const getAll=st=>tx(st,'readonly',s=>s.getAll());
+const put=(st,o)=>tx(st,'readwrite',s=>s.put(o));
+const putMany=(st,a)=>tx(st,'readwrite',s=>{a.forEach(o=>s.put(o))});
+const del=(st,id)=>tx(st,'readwrite',s=>s.delete(id));
+const clearAll=()=>Promise.all(['decks','cards'].map(st=>tx(st,'readwrite',s=>s.clear())));
+/* ---------- State ---------- */
+const blank=()=>({deck:decks[0]?.id||'',f:'',b:'',fi:'',bi:''});
+const S={view:'study',tab:'today',deck:'all',q:null,total:0,flip:false,fin:false,edit:null,imp:null,form:{}};
+const newCard=(deckId,f,b,fi,bi)=>({id:uid(),deckId,front:f,back:b,fImg:fi||'',bImg:bi||'',status:'today',due:today(),created:Date.now(),lastStudied:null,deleted:0});
+const deckName=id=>decks.find(d=>d.id===id)?.name||'(削除済みデッキ)';
+const live=()=>cards.filter(c=>!c.deleted&&(S.deck==='all'||c.deckId===S.deck));
+async function rollover(){const t=today(),ch=[];cards.forEach(c=>{if(!c.deleted&&c.status==='learning'&&c.due&&c.due<=t){c.status='today';ch.push(c)}});if(ch.length)await putMany('cards',ch);return ch.length}
+/* ---------- Views ---------- */
+const ICON={study:'<path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/>',add:'<path d="M12 5v14M5 12h14"/>',trash:'<path d="M4 7h16M9 7V4h6v3M6 7l1 13h10l1-13"/>',settings:'<circle cx="12" cy="12" r="3"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M5 5l2 2M17 17l2 2M19 5l-2 2M7 17l-2 2"/>'};
+const NAV=[['study','フォルダ'],['add','追加'],['trash','ゴミ箱'],['settings','設定']];
+function render(){
+  $('#nav').innerHTML=NAV.map(([k,l])=>`<button data-act="go" data-v="${k}" class="${S.view===k?'on':''}"><svg viewBox="0 0 24 24">${ICON[k]}</svg>${l}</button>`).join('');
+  const v={study:vStudy,add:vAdd,trash:vTrash,settings:vSettings}[S.view]();
+  const keep=$('#app').scrollTop;$('#app').innerHTML=v;$('#app').scrollTop=keep;
+}
+const chip=(id,n)=>`<button class="chip ${S.deck===id?'on':''}" data-act="deck" data-v="${id}">${esc(n)}</button>`;
+function vStudy(){
+  const base=live(),n=k=>base.filter(c=>c.status===k).length,T={today:'今日',learning:'学習中',done:'完了'};
+  let h=`<div class="chips">${chip('all','すべて')}${decks.map(d=>chip(d.id,d.name)).join('')}</div>
+  <div class="seg">${Object.keys(T).map(k=>`<button data-act="tab" data-v="${k}" class="${S.tab===k?'on':''}">${T[k]}<small>${n(k)}</small></button>`).join('')}</div>`;
+  if(S.tab==='today')h+=S.q?vSession():vStart(n('today'));
+  else h+=list(base.filter(c=>c.status===S.tab).sort((a,b)=>(a.due||'').localeCompare(b.due||'')),S.tab);
+  return h;
+}
+function vStart(n){
+  if(S.fin)return `<div class="empty"><b>今日の学習が終わりました</b>おつかれさまでした。${n?`<button class="btn" data-act="start">もう一度学習する(${n}枚)</button>`:''}</div>`;
+  if(!n)return `<div class="empty"><b>今日の対象はありません</b>新しいカードを追加するか、「学習中」のカードが翌日に戻るのを待ちましょう。</div>`;
+  return `<div class="empty"><b>${n}枚</b>今日学習するカードがあります。<button class="btn" data-act="start">学習を始める</button></div>`;
+}
+function vSession(){
+  const c=cards.find(x=>x.id===S.q[0]),b=S.flip,img=b?c.bImg:c.fImg,done=S.total-S.q.length;
+  return `<div class="prog"><div style="width:${done/S.total*100}%"></div></div>
+  <p class="meta">${done+1} / ${S.total} ・ ${esc(deckName(c.deckId))}</p>
+  <div class="card" data-act="flip"><span class="side">${b?'裏面':'表面'}</span>${img?`<img src="${img}" alt="">`:''}<div class="txt">${esc(b?c.back:c.front)}</div>${b?'':'<p class="hint">タップして裏面を表示</p>'}</div>
+  <div class="rate ${b?'':'off'}"><button class="r1" data-act="rate" data-v="again">もう一度</button><button class="r2" data-act="rate" data-v="ok">まあまあ</button><button class="r3" data-act="rate" data-v="perfect">完璧</button></div>`;
+}
+function list(a,kind){
+  if(!a.length)return `<div class="empty"><b>カードはありません</b></div>`;
+  return a.map(c=>`<div class="row" data-act="edit" data-v="${c.id}"><div><b>${esc(c.front)||'(画像)'}</b><span>${esc(c.back)||'(画像)'}</span></div>${kind==='done'?`<button class="mini" data-act="reopen" data-v="${c.id}">学習に戻す</button>`:`<small>${c.due===tomorrow()?'明日':esc(c.due)}</small>`}</div>`).join('');
+}
+function side(k,label){
+  const img=S.form[k+'i'];
+  return `<label>${label}</label><textarea data-f="${k}" placeholder="テキストを入力">${esc(S.form[k])}</textarea>
+  <div class="imgbox">${img?`<img src="${img}" alt=""><button class="mini" data-act="pick" data-v="${k}">差し替え</button><button class="mini r" data-act="rmimg" data-v="${k}">削除</button>`:`<button class="mini" data-act="pick" data-v="${k}">画像を追加</button>`}<input type="file" accept="image/*" hidden id="img-${k}"></div>`;
+}
+function vAdd(){
+  if(!decks.length)return `<h1>カード追加</h1><div class="empty"><b>デッキがありません</b>設定からデッキを作成してください。<button class="btn" data-act="go" data-v="settings">設定を開く</button></div>`;
+  if(!decks.find(d=>d.id===S.form.deck))S.form.deck=decks[0].id;
+  const e=S.edit;
+  return `<h1>${e?'カードを編集':'カード追加'}</h1>
+  <label>デッキ</label><select data-f="deck">${decks.map(d=>`<option value="${d.id}" ${d.id===S.form.deck?'selected':''}>${esc(d.name)}</option>`).join('')}</select>
+  ${side('f','表面')}${side('b','裏面')}
+  <button class="btn" data-act="save">${e?'変更を保存':'保存'}</button>
+  ${e?`<button class="btn sub" data-act="cancelEdit">キャンセル</button><button class="btn red" data-act="toTrash">ゴミ箱に移動</button>`:vImport()}`;
+}
+function vImport(){
+  let h=`<div class="sec">CSV / Excel で一括登録(列: デッキ, 表面, 裏面)</div><button class="btn sub" style="margin-top:0" data-act="pickfile">ファイルを選択</button><input type="file" id="impfile" accept=".csv,.xlsx,text/csv" hidden>`;
+  if(!S.imp)return h;
+  const ok=S.imp.filter(x=>!x.err),bad=S.imp.length-ok.length,cnt={};ok.forEach(x=>cnt[x.d]=(cnt[x.d]||0)+1);
+  h+=`<p class="meta" style="text-align:left">${S.imp.length}行 ・ 登録可能 ${ok.length}枚 ・ エラー <b style="color:var(--r1)">${bad}</b>行</p>
+  <div class="group">${Object.keys(cnt).map(n=>`<div><span>登録先: ${esc(n)}${decks.find(d=>d.name===n)?'':' (新規作成)'}</span><span>${cnt[n]}枚</span></div>`).join('')||'<div>登録できる行がありません</div>'}</div>
+  <div class="table">${S.imp.slice(0,100).map(x=>`<div class="${x.err?'err':''}"><i>${esc(x.d)}</i><u>${esc(x.a)}</u><u>${esc(x.err||x.b)}</u></div>`).join('')}</div>${S.imp.length>100?'<p class="meta">先頭100行を表示</p>':''}
+  ${ok.length?`<button class="btn" data-act="doImport">${ok.length}枚を登録</button>`:''}<button class="btn sub" data-act="cancelImp">キャンセル</button>`;
+  return h;
+}
+function vTrash(){
+  const a=cards.filter(c=>c.deleted).sort((x,y)=>y.deleted-x.deleted);
+  return `<h1>ゴミ箱</h1>`+(a.length?a.map(c=>`<div class="row"><div><b>${esc(c.front)||'(画像)'}</b><span>${esc(deckName(c.deckId))} ・ ${esc(c.back)||'(画像)'}</span></div><button class="mini" data-act="restore" data-v="${c.id}">復元</button><button class="mini r" data-act="purge" data-v="${c.id}">削除</button></div>`).join('')+`<button class="btn red" data-act="emptyTrash">ゴミ箱を空にする</button>`:`<div class="empty"><b>ゴミ箱は空です</b>削除したカードはここに保管されます。</div>`);
+}
+function vSettings(){
+  return `<h1>設定</h1><div class="sec">デッキ</div>
+  <div class="group">${decks.map(d=>`<div><span>${esc(d.name)}</span><span><button class="mini" data-act="renDeck" data-v="${d.id}">名前変更</button> <button class="mini r" data-act="delDeck" data-v="${d.id}">削除</button></span></div>`).join('')}<button class="ac" data-act="addDeck">デッキを追加</button></div>
+  <div class="sec">データ</div>
+  <div class="group"><button data-act="backup">バックアップを保存(JSON)</button><button data-act="pickRestore">バックアップから復元</button><button class="red" data-act="reset">全データを初期化</button></div>
+  <input type="file" id="restorefile" accept=".json,application/json" hidden>
+  <div class="ver">暗記カード バージョン ${VER}</div>`;
+}
+/* ---------- Helpers ---------- */
+let tt;function toast(m){const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>t.classList.remove('on'),2200)}
+const shrink=f=>new Promise((res,rej)=>{const img=new Image(),u=URL.createObjectURL(f);img.onload=()=>{const k=Math.min(1,800/Math.max(img.width,img.height)),c=document.createElement('canvas');c.width=Math.round(img.width*k);c.height=Math.round(img.height*k);c.getContext('2d').drawImage(img,0,0,c.width,c.height);URL.revokeObjectURL(u);res(c.toDataURL('image/jpeg',.7))};img.onerror=rej;img.src=u});
+function parseCSV(t){const rows=[];let r=[],f='',q=false;t=t.replace(/^\uFEFF/,'');for(let i=0;i<t.length;i++){const ch=t[i];if(q){if(ch==='"'){if(t[i+1]==='"'){f+='"';i++}else q=false}else f+=ch}else if(ch==='"')q=true;else if(ch===','){r.push(f);f=''}else if(ch==='\n'||ch==='\r'){if(ch==='\r'&&t[i+1]==='\n')i++;r.push(f);rows.push(r);r=[];f=''}else f+=ch}if(f!==''||r.length){r.push(f);rows.push(r)}return rows}
+const loadXLSX=()=>window.XLSX?Promise.resolve():new Promise((res,rej)=>{const s=document.createElement('script');s.src='https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js';s.onload=res;s.onerror=()=>rej(new Error('xlsx'));document.head.appendChild(s)});
+async function readImport(f){
+  try{
+    let rows;
+    if(f.name.toLowerCase().endsWith('.xlsx')){await loadXLSX();const wb=XLSX.read(await f.arrayBuffer());rows=XLSX.utils.sheet_to_json(wb.Sheets[wb.SheetNames[0]],{header:1,defval:''})}
+    else{const b=await f.arrayBuffer();let t=new TextDecoder('utf-8').decode(b);if(t.includes('\uFFFD')){try{t=new TextDecoder('shift_jis').decode(b)}catch{}}rows=parseCSV(t)}
+    rows=rows.filter(r=>r.some(x=>String(x).trim()));
+    if(rows[0]&&String(rows[0][1]).trim()==='表面')rows.shift();
+    S.imp=rows.map((r,i)=>{const [d,a,b]=[0,1,2].map(k=>String(r[k]??'').trim());return{d:d||'未分類',a,b,err:!a?`${i+1}行目: 表面が空です`:!b?`${i+1}行目: 裏面が空です`:''}});
+    if(!S.imp.length)toast('データが見つかりません');
+  }catch(e){toast('読み込めませんでした(Excelはオンライン時に初回のみ必要です)')}
+  render();
+}
+async function doImport(){
+  const ok=S.imp.filter(x=>!x.err),nd=[],add=[];let skip=0;
+  for(const n of new Set(ok.map(x=>x.d)))if(!decks.find(d=>d.name===n)){const d={id:uid(),name:n,created:Date.now()};decks.push(d);nd.push(d)}
+  if(nd.length)await putMany('decks',nd);
+  for(const x of ok){const d=decks.find(d=>d.name===x.d),same=c=>c.deckId===d.id&&c.front===x.a&&c.back===x.b;if(cards.some(c=>!c.deleted&&same(c))||add.some(same)){skip++;continue}add.push(newCard(d.id,x.a,x.b))}
+  await putMany('cards',add);cards.push(...add);S.imp=null;toast(`${add.length}枚を登録しました${skip?`(重複${skip}枚はスキップ)`:''}`);render();
+}
+async function save(){
+  const f=S.form;
+  if((!f.f.trim()&&!f.fi)||(!f.b.trim()&&!f.bi))return toast('表面と裏面を入力してください');
+  if(S.edit){const c=cards.find(x=>x.id===S.edit);Object.assign(c,{deckId:f.deck,front:f.f,back:f.b,fImg:f.fi,bImg:f.bi});await put('cards',c);S.edit=null;S.form=blank();S.view='study';toast('保存しました')}
+  else{const c=newCard(f.deck,f.f,f.b,f.fi,f.bi);cards.push(c);await put('cards',c);S.form={...blank(),deck:f.deck};toast('追加しました')}
+  render();
+}
+async function rate(v){
+  const id=S.q.shift(),c=cards.find(x=>x.id===id);c.lastStudied=Date.now();
+  if(v==='again')S.q.push(id);else if(v==='ok'){c.status='learning';c.due=tomorrow()}else{c.status='done';c.due=null}
+  await put('cards',c);S.flip=false;if(!S.q.length){S.q=null;S.fin=true}render();
+}
+async function share(name,text){
+  const file=new File([text],name,{type:'application/json'});
+  try{if(navigator.canShare&&navigator.canShare({files:[file]})){await navigator.share({files:[file]});return}}catch(e){if(e.name==='AbortError')return}
+  const a=document.createElement('a');a.href=URL.createObjectURL(file);a.download=name;document.body.appendChild(a);a.click();a.remove();
+}
+async function restoreFrom(f){
+  try{
+    const j=JSON.parse(await f.text());
+    if(!Array.isArray(j.decks)||!Array.isArray(j.cards))throw 0;
+    if(!confirm(`現在のデータを置き換えて復元します(デッキ${j.decks.length}・カード${j.cards.length}枚)。よろしいですか?`))return;
+    await clearAll();await putMany('decks',j.decks);await putMany('cards',j.cards);decks=j.decks;cards=j.cards;await rollover();S.form=blank();S.q=null;S.deck='all';toast('復元しました');render();
+  }catch(e){toast('このバックアップは読み込めません')}
+}
+/* ---------- Events ---------- */
+document.addEventListener('click',async e=>{
+  const t=e.target.closest('[data-act]');if(!t)return;
+  const a=t.dataset.act,v=t.dataset.v;
+  if(a==='go'){if(S.view==='add'&&v!=='add'&&S.edit){S.edit=null;S.form=blank()}S.view=v;S.imp=null;render()}
+  else if(a==='tab'){S.tab=v;S.fin=false;render()}
+  else if(a==='deck'){S.deck=v;S.q=null;S.fin=false;render()}
+  else if(a==='start'){S.q=live().filter(c=>c.status==='today').map(c=>c.id);S.total=S.q.length;S.flip=false;S.fin=false;render()}
+  else if(a==='flip'){S.flip=!S.flip;render()}
+  else if(a==='rate')rate(v);
+  else if(a==='edit'){const c=cards.find(x=>x.id===v);S.edit=v;S.form={deck:c.deckId,f:c.front,b:c.back,fi:c.fImg,bi:c.bImg};S.view='add';render()}
+  else if(a==='reopen'){const c=cards.find(x=>x.id===v);c.status='today';c.due=today();await put('cards',c);toast('学習対象に戻しました');render()}
+  else if(a==='save')save();
+  else if(a==='cancelEdit'){S.edit=null;S.form=blank();S.view='study';render()}
+  else if(a==='toTrash'){const c=cards.find(x=>x.id===S.edit);c.deleted=Date.now();await put('cards',c);S.edit=null;S.form=blank();S.view='study';if(S.q)S.q=S.q.filter(i=>i!==c.id);toast('ゴミ箱に移動しました');render()}
+  else if(a==='pick')$('#img-'+v).click();
+  else if(a==='rmimg'){S.form[v+'i']='';render()}
+  else if(a==='pickfile')$('#impfile').click();
+  else if(a==='doImport')doImport();
+  else if(a==='cancelImp'){S.imp=null;render()}
+  else if(a==='restore'){const c=cards.find(x=>x.id===v);c.deleted=0;if(!decks.find(d=>d.id===c.deckId))c.deckId=decks[0]?.id||'';await put('cards',c);toast('復元しました');render()}
+  else if(a==='purge'){if(confirm('このカードを完全に削除します。元に戻せません。'))await del('cards',v),cards=cards.filter(x=>x.id!==v),render()}
+  else if(a==='emptyTrash'){if(confirm('ゴミ箱のカードをすべて完全に削除します。元に戻せません。')){for(const c of cards.filter(x=>x.deleted))await del('cards',c.id);cards=cards.filter(x=>!x.deleted);render()}}
+  else if(a==='addDeck'){const n=(prompt('デッキ名')||'').trim();if(n){const d={id:uid(),name:n,created:Date.now()};decks.push(d);await put('decks',d);render()}}
+  else if(a==='renDeck'){const d=decks.find(x=>x.id===v),n=(prompt('新しいデッキ名',d.name)||'').trim();if(n){d.name=n;await put('decks',d);render()}}
+  else if(a==='delDeck'){const d=decks.find(x=>x.id===v),n=cards.filter(c=>c.deckId===v).length;if(confirm(`「${d.name}」と中のカード${n}枚(ゴミ箱内も含む)を完全に削除します。元に戻せません。`)){for(const c of cards.filter(c=>c.deckId===v))await del('cards',c.id);cards=cards.filter(c=>c.deckId!==v);await del('decks',v);decks=decks.filter(x=>x.id!==v);if(S.deck===v)S.deck='all';S.q=null;S.form=blank();render()}}
+  else if(a==='backup'){await share(`memo-cards-${today()}.json`,JSON.stringify({app:'memo-cards',version:1,exported:new Date().toISOString(),decks,cards}))}
+  else if(a==='pickRestore')$('#restorefile').click();
+  else if(a==='reset'){if(confirm('すべてのデッキとカードを削除します。元に戻せません。')&&confirm('本当に初期化しますか?(先にバックアップをおすすめします)')){await clearAll();decks=[];cards=[];S.q=null;S.deck='all';S.form=blank();toast('初期化しました');render()}}
+});
+document.addEventListener('input',e=>{const k=e.target.dataset?.f;if(k)S.form[k]=e.target.value});
+document.addEventListener('change',async e=>{
+  const t=e.target,f=t.files&&t.files[0];if(!f)return;
+  if(t.id==='img-f'||t.id==='img-b'){const k=t.id.slice(4);try{S.form[k+'i']=await shrink(f)}catch{toast('画像を読み込めません')}render()}
+  else if(t.id==='impfile')readImport(f);
+  else if(t.id==='restorefile')restoreFrom(f);
+  t.value='';
+});
+/* ---------- Init ---------- */
+let lastDay=today();
+async function tick(){const d=today();if(d!==lastDay||document.visibilityState==='visible'){lastDay=d;if(await rollover()&&!S.q)render()}}
+document.addEventListener('visibilitychange',tick);setInterval(tick,60000);
+(async()=>{
+  try{
+    db=await openDB();decks=await getAll('decks');cards=await getAll('cards');
+    if(!decks.length&&!localStorage.getItem('seeded')){decks=['古典文法','英単語','化学基礎','物理'].map(n=>({id:uid(),name:n,created:Date.now()}));await putMany('decks',decks)}
+    localStorage.setItem('seeded','1');await rollover();
+  }catch(e){toast('データベースを開けません')}
+  S.form=blank();render();
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+})();
+</script>
+</body>
+</html>
